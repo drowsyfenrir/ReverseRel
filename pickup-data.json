@@ -5,37 +5,50 @@
       "id": "condition-1783950455833-cd80306a537eb",
       "version": "4.0",
       "label": "호수의 추억",
-      "names": "곡랑, 루시, 양월, 안조 날라, 노티카"
+      "names": "곡랑, 루시, 양월, 안조 날라, 노티카",
+      "pulls": ""
     },
     {
       "id": "condition-1786089970343-7b621b13d61c5",
       "version": "3.9",
       "label": "호수의 선물",
-      "names": "울리히, 코르부스, 이고르, 마샤, 바르카롤라, 알레프, 로렌츠 버터플라이, 카론, 레콜레타"
+      "names": "울리히, 코르부스, 이고르, 마샤, 바르카롤라, 알레프, 로렌츠 버터플라이, 카론, 레콜레타",
+      "pulls": ""
     },
     {
       "id": "condition-1789506596013-615a36d1e2724",
       "version": "4.0",
       "label": "상자 추천 메세지",
-      "names": "제멜바이스, 이졸데, 안안리, 투스 페어리, 튜즈데이, 윌로우, 레콜레타, 로페라, J, 마커스, 아르고스, 드루비스, 머큐리아, 빌라, 갈천, 6, 윈드송, 누아르, 몰디르, 37, 안안 리"
+      "names": "제멜바이스, 이졸데, 안안리, 투스 페어리, 튜즈데이, 윌로우, 레콜레타, 로페라, J, 마커스, 아르고스, 드루비스, 머큐리아, 빌라, 갈천, 6, 윈드송, 누아르, 몰디르, 37, 안안 리",
+      "pulls": ""
     },
     {
       "id": "condition-1793610714104-0a00f5b8cc82e",
       "version": "3.9",
       "label": "복각",
-      "names": "브룸, 이니그마, 플러터 페이지"
+      "names": "브룸, 이니그마, 플러터 페이지",
+      "pulls": ""
     },
     {
       "id": "condition-1793610768386-4b8e7881b2653",
       "version": "4.0",
       "label": "복각",
-      "names": "베릴"
+      "names": "베릴",
+      "pulls": ""
     },
     {
       "id": "condition-1793627947478-007408b865653",
       "version": "",
       "label": "길가의 초상화",
-      "names": "이터니티, 피클즈, 뉴바벨, 멜라니아, 안안 리, 갈기 모래, 제시카, 메디슨 포켓, 보이저, 릴리아, 소더비, 드루비스"
+      "names": "이터니티, 피클즈, 뉴바벨, 멜라니아, 안안 리, 갈기 모래, 제시카, 메디슨 포켓, 보이저, 릴리아, 소더비, 드루비스",
+      "pulls": ""
+    },
+    {
+      "id": "condition-1796282155203-26ffdaf9f3d12",
+      "version": "4.2",
+      "label": "황금실",
+      "names": "루부스카, 센티널, 제멜바이스, 메디슨 포켓, 에즈라, 키페리나, 투스 페어리, 안안 리, 보이저, 바르카롤라, 에버에코, 코펠리아, 레굴루스, 갈라보나, 플러터페이지, 파투투, J, 6, 빌라, 37, 이니그마, 울리히, 카론, 브룸, 코르부스, 로페라, 몰디르, 이고르, 레콜레타, 히사베스, 누아르",
+      "pulls": "60"
     }
   ],
   "panels": {
@@ -709,7 +722,7 @@
           "name": "이블린",
           "kind": "상시",
           "category": "픽업 :",
-          "content": "미확정",
+          "content": "변위 딜러",
           "note": "이월 가능",
           "imageUrl": "https://ac.arca.live/20261103sac/29aaba638218cc3a36a2d774650d77ac5762482ece4ebc110856470c20f4a9cb.jpg?expires=1793689765&key=ykCncvpzmwWJ2-KwNlIytQ",
           "names": [],
@@ -734,7 +747,97 @@
         {
           "id": "block-1793611134744-e61c1589272aa",
           "type": "text",
-          "text": "4.0 입문자를 위한 페르히타는 통지덱의 힐러 캐릭터로 필수 추천!\n\n기존 캐릭터 사용자들을 위한 전력, 변위 광상이 추가 됐음으로\n신규 유저는 페르히타를 기존 유저는 나머지 캐릭터 픽업까지 고려해볼 것.",
+          "text": "4.0 입문자를 위한 페르히타는 통지덱의 힐러 캐릭터로 필수 추천!\n이블린은 변위 파츠로 높은 성능을 보이나 나머지 파츠가 광상 재료가 많이 들어\n뉴비에게는 비추천.\n\n호수의 물결은 루시가 존재할 경우, 울리히를 추천",
+          "banner": "",
+          "name": "",
+          "kind": "",
+          "category": "",
+          "content": "",
+          "note": "",
+          "imageUrl": "",
+          "names": [],
+          "groups": [],
+          "visible": true
+        },
+        {
+          "id": "block-1796278593127-da29d53bc9a838",
+          "type": "header",
+          "text": "4.2",
+          "banner": "",
+          "name": "",
+          "kind": "",
+          "category": "",
+          "content": "",
+          "note": "",
+          "imageUrl": "",
+          "names": [],
+          "groups": [],
+          "visible": true
+        },
+        {
+          "id": "block-1796278600647-ef138ff2dc41e8",
+          "type": "banner",
+          "text": "",
+          "banner": "애슐링",
+          "name": "애슐링",
+          "kind": "상시",
+          "category": "픽업 :",
+          "content": "미확인",
+          "note": "이월 가능",
+          "imageUrl": "",
+          "names": [],
+          "groups": [],
+          "visible": true
+        },
+        {
+          "id": "block-1796281761113-a028aa71d7c36",
+          "type": "banner",
+          "text": "",
+          "banner": "오게일",
+          "name": "오게일",
+          "kind": "상시",
+          "category": "픽업 : ",
+          "content": "미확인",
+          "note": "이월 가능",
+          "imageUrl": "",
+          "names": [],
+          "groups": [],
+          "visible": true
+        },
+        {
+          "id": "block-1796281778693-847080f2105ea8",
+          "type": "banner",
+          "text": "",
+          "banner": "4.2 호수의 약속",
+          "name": "호수의 약속",
+          "kind": "복각",
+          "category": "픽업 :",
+          "content": "통칭 황금실",
+          "note": "이월 불가능, 추천",
+          "imageUrl": "",
+          "names": [],
+          "groups": [],
+          "visible": true
+        },
+        {
+          "id": "block-1796281867504-a13bc52484974",
+          "type": "banner",
+          "text": "",
+          "banner": "4.2 호수의 물결",
+          "name": "",
+          "kind": "",
+          "category": "4.1 호수의 물결 :",
+          "content": "마도학자 선택 후 70번 안으로 확정 픽업",
+          "note": "이월 가능",
+          "imageUrl": "",
+          "names": [],
+          "groups": [],
+          "visible": true
+        },
+        {
+          "id": "block-1796282020009-a01314592c5938",
+          "type": "text",
+          "text": "호수의 약속은 6개의 그룹 중 하나를 2회 선택하고 최대 30회까지 초대하여\n해당 그룹 내 원하는 캐릭터를 초대할 수 있음. ",
           "banner": "",
           "name": "",
           "kind": "",
@@ -1973,6 +2076,57 @@
               "names": [
                 {
                   "name": "마샤"
+                }
+              ]
+            }
+          ],
+          "visible": true
+        },
+        {
+          "id": "block-1796282110124-ac9d217c0229f8",
+          "type": "deck",
+          "text": "",
+          "banner": "",
+          "name": "변위",
+          "kind": "",
+          "category": "",
+          "content": "",
+          "note": "",
+          "imageUrl": "",
+          "names": [],
+          "groups": [
+            {
+              "description": "",
+              "names": [
+                {
+                  "name": "이블린"
+                }
+              ]
+            },
+            {
+              "description": "",
+              "names": [
+                {
+                  "name": "갈기 모래"
+                }
+              ]
+            },
+            {
+              "description": "",
+              "names": [
+                {
+                  "name": "센츄리온"
+                }
+              ]
+            },
+            {
+              "description": "",
+              "names": [
+                {
+                  "name": "J"
+                },
+                {
+                  "name": "나르키소스"
                 }
               ]
             }

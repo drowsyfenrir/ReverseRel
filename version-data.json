@@ -4018,6 +4018,125 @@
         }
       },
       "exchangeCodes": []
+    },
+    {
+      "id": "version-1796276405522-34",
+      "pageName": "4.2",
+      "start": {
+        "year": "2027",
+        "month": "3",
+        "day": "4"
+      },
+      "end": {
+        "year": "2027",
+        "month": "4",
+        "day": "15"
+      },
+      "version": "4.2",
+      "versionName": "황야 혹은 선경",
+      "pickups": {
+        "first": {
+          "enabled": true,
+          "label": "전반기",
+          "name": "애슐링",
+          "profiles": [
+            "찰리",
+            "호러피디아"
+          ],
+          "start": {
+            "year": "2027",
+            "month": "3",
+            "day": "4"
+          },
+          "end": {
+            "year": "2027",
+            "month": "3",
+            "day": "25"
+          }
+        },
+        "middle": {
+          "enabled": true,
+          "label": "배포",
+          "name": "보체토",
+          "profiles": [
+            "",
+            ""
+          ],
+          "start": {
+            "year": "2027",
+            "month": "5",
+            "day": "28"
+          },
+          "end": {
+            "year": "2027",
+            "month": "7",
+            "day": "2"
+          }
+        },
+        "last": {
+          "enabled": true,
+          "label": "후반기",
+          "name": "오게일",
+          "profiles": [
+            "칸지라",
+            "던컨"
+          ],
+          "start": {
+            "year": "2027",
+            "month": "3",
+            "day": "25"
+          },
+          "end": {
+            "year": "2027",
+            "month": "4",
+            "day": "15"
+          }
+        }
+      },
+      "events": {
+        "highCounter": {
+          "label": "고음 카운터",
+          "icon": "img/material/Album of the Lost.png",
+          "dateMode": "version",
+          "profiles": [
+            "플러터 페이지"
+          ]
+        },
+        "ripples": {
+          "label": "호수의 물결",
+          "icon": "img/material/Ripples on the Water.png",
+          "dateMode": "version",
+          "profiles": [
+            {
+              "name": "튜즈데이",
+              "highlighted": false
+            },
+            {
+              "name": "제멜바이스",
+              "highlighted": false
+            },
+            {
+              "name": "루부스카",
+              "highlighted": true
+            },
+            {
+              "name": "갈라보나",
+              "highlighted": true
+            },
+            {
+              "name": "윌로우",
+              "highlighted": false
+            }
+          ]
+        },
+        "photoscope": {
+          "label": "비구상 촬영기",
+          "icon": "img/material/Immaterial Photoscope.png",
+          "dateMode": "none",
+          "profiles": []
+        }
+      },
+      "exchangeCodes": []
     }
   ]
 }

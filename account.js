@@ -89,7 +89,8 @@ function normalizePickupData(data) {
     conditions: Array.isArray(data?.conditions) ? data.conditions.map((condition) => ({
       version: cleanText(condition?.version),
       label: cleanText(condition?.label),
-      names: cleanText(condition?.names)
+      names: cleanText(condition?.names),
+      pulls: normalizePickupPulls(condition?.pulls)
     })) : [],
     panels: {
       schedule: {
@@ -369,7 +370,7 @@ function buildGroupOptions(group, ownedNames) {
       return;
     }
     findFutureSchedules(name).forEach((schedule) => {
-      const cost = pickupCost(schedule.category);
+      const cost = schedule.pulls ?? pickupCost(schedule.category);
       const key = acquisitionKey(schedule, name);
       const optionKey = `${canonical}\u0000${key}`;
       if (!Number.isFinite(cost) || seen.has(optionKey)) return;
@@ -416,6 +417,13 @@ function planSortKey(plan) {
 
 function pickupCost(category) {
   return ACCOUNT_PICKUP_COSTS.get(cleanText(category)) ?? Number.POSITIVE_INFINITY;
+}
+
+function normalizePickupPulls(value) {
+  if (typeof value !== "number" && typeof value !== "string") return undefined;
+  if (typeof value === "string" && !value.trim()) return undefined;
+  const pulls = Number(value);
+  return Number.isSafeInteger(pulls) && pulls >= 0 ? pulls : undefined;
 }
 
 function normalizeDeckGroups(block) {
@@ -623,7 +631,8 @@ function findFutureSchedules(name) {
       cleanText(condition.label),
       version,
       version ? versionSortOrder(version, futureVersionOrder) : Number.MAX_SAFE_INTEGER,
-      sequence + index
+      sequence + index,
+      condition.pulls
     ));
   });
 
@@ -633,7 +642,10 @@ function findFutureSchedules(name) {
     .sort((a, b) => a.order - b.order || a.sequence - b.sequence)
     .forEach((schedule) => {
       const key = scheduleKey(schedule);
-      if (!unique.has(key)) unique.set(key, { category: schedule.category, version: schedule.version });
+      const existing = unique.get(key);
+      if (!existing || (existing.pulls === undefined && schedule.pulls !== undefined)) {
+        unique.set(key, { category: schedule.category, version: schedule.version, pulls: schedule.pulls });
+      }
     });
   return [...unique.values()];
 }
@@ -750,8 +762,8 @@ function profileName(profile) {
   return cleanText(typeof profile === "object" && profile ? profile.name : profile);
 }
 
-function scheduleItem(category, version, order, sequence) {
-  return { category, version, order, sequence };
+function scheduleItem(category, version, order, sequence, pulls) {
+  return { category, version, order, sequence, pulls };
 }
 
 function scheduleKey(schedule) {
