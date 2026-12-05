@@ -1,6 +1,6 @@
 {
   "schema": "reverse-rel-version-data",
-  "currentPageId": "version-1786088498014-31",
+  "currentPageId": "version-1789213777879-32",
   "pages": [
     {
       "id": "version-1-0",
@@ -3825,7 +3825,7 @@
           "start": {
             "year": "2026",
             "month": "1",
-            "day": "7"
+            "day": "28"
           },
           "end": {
             "year": "2027",
@@ -3890,7 +3890,23 @@
           ]
         }
       },
-      "exchangeCodes": []
+      "exchangeCodes": [
+        {
+          "name": "탈바꿈한비행마녀",
+          "month": "12",
+          "day": "7"
+        },
+        {
+          "name": "원탁의기사?드레이크",
+          "month": "12",
+          "day": "7"
+        },
+        {
+          "name": "1217가방속순례오픈!",
+          "month": "12",
+          "day": "7"
+        }
+      ]
     },
     {
       "id": "version-1792980184227-33",
