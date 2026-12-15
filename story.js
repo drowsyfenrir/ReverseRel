@@ -37,11 +37,33 @@ const STORY_MAIN_ROW_NAMES = [
 const storyState = {
   data: { schema: "reverse-rel-story-data", versions: [] },
   activeType: "main",
+  posters: null,
+  posterError: false,
   detailVersionId: null,
   detailChapterIndex: 0
 };
 
 bindStoryPageEvents();
+
+const STORY_POSTER_TYPES = new Set(["event", "character", "anecdote", "other"]);
+let posterRequestId = 0;
+
+async function refreshStoryPosters() {
+  const requestId = ++posterRequestId;
+  storyState.posterError = false;
+  try {
+    const response = await fetch("story-posters.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("story-posters.json을 불러오지 못했습니다.");
+    const posters = await response.json();
+    if (requestId !== posterRequestId) return;
+    storyState.posters = posters;
+  } catch (error) {
+    if (requestId !== posterRequestId) return;
+    console.error(error);
+    storyState.posterError = true;
+  }
+  if (STORY_POSTER_TYPES.has(storyState.activeType)) renderStoryView();
+}
 
 fetch(`story-data.json?v=${Date.now()}`, { cache: "no-store" })
   .then((response) => {
@@ -117,13 +139,16 @@ function bindStoryPageEvents() {
       storyState.activeType = button.dataset.storyType;
       storyTabs.forEach((tab) => tab.classList.toggle("is-active", tab === button));
       closeStoryDetail();
+      if (STORY_POSTER_TYPES.has(storyState.activeType)) {
+        refreshStoryPosters();
+      }
       renderStoryView();
     });
   });
 
   storyTimeline.addEventListener("click", (event) => {
     const card = event.target.closest("[data-story-version-id]");
-    if (!card || card.closest(".story-row-scroll")?.dataset.dragged === "true") return;
+    if (!card || card.closest(".story-row-scroll, .story-poster-grid")?.dataset.dragged === "true") return;
     openStoryDetail(card.dataset.storyVersionId);
   });
 
@@ -161,7 +186,17 @@ function renderStoryView() {
     renderMainStoryRows();
     return;
   }
-  renderOtherStoryType();
+  if (STORY_POSTER_TYPES.has(storyState.activeType) && !storyState.posters) {
+    storyTimeline.innerHTML = storyState.posterError
+      ? '<p class="story-empty">포스터 목록을 불러오지 못했습니다.</p>'
+      : '<p class="story-empty">포스터 목록을 불러오는 중입니다.</p>';
+    return;
+  }
+  if (storyState.activeType === "event" || storyState.activeType === "other") {
+    renderEventStoryGrid(storyState.activeType);
+    return;
+  }
+  renderPortraitStoryGrid(storyState.activeType);
 }
 
 function renderMainStoryRows() {
@@ -211,58 +246,90 @@ function renderMainStoryCard(versionNumber, version, compact = false) {
   `;
 }
 
-function renderOtherStoryType() {
-  const versions = storyState.data.versions.filter((version) => version.type === storyState.activeType);
-  if (!versions.length) {
-    storyTimeline.innerHTML = `<p class="story-empty">등록된 ${escapeStoryHtml(STORY_TYPE_LABELS[storyState.activeType])} 스토리가 없습니다.</p>`;
-    return;
-  }
-  const folder = STORY_TYPE_FOLDERS[storyState.activeType];
+function renderEventStoryGrid(type) {
+  const events = new Map(storyState.data.versions
+    .filter((item) => item.type === type && item.version)
+    .map((item) => [item.version, item]));
   storyTimeline.innerHTML = `
-    <div class="story-generic-grid">
-      ${versions.map((version) => `
-        <button class="story-version-card" type="button" data-story-version-id="${escapeStoryAttr(version.id)}">
-          <span class="story-version-image-wrap">
-            <img src="img/story/${folder}/${encodeURIComponent(version.version)}.png" alt="${escapeStoryAttr(version.versionName)}" draggable="false" onerror="this.closest('.story-version-image-wrap').classList.add('is-missing')" />
-          </span>
-          <span class="story-version-name">${escapeStoryHtml(version.versionName || version.version || "이름 없는 버전")}</span>
-        </button>
-      `).join("")}
+    <div class="story-poster-grid story-${type}-grid" role="region" aria-label="${STORY_TYPE_LABELS[type]} 스토리" tabindex="0">
+      ${(storyState.posters[type] || []).map((file) => {
+        const [number, ...parts] = file.slice(0, -4).split("_");
+        const label = type === "other" ? parts.join("_").trim() : `version ${number}`;
+        const item = events.get(number);
+        const action = item?.chapters.length ? `data-story-version-id="${escapeStoryAttr(item.id)}"` : "disabled";
+        return `
+          <button type="button" class="story-poster-card story-${type}-card" ${action}>
+            <img src="img/story/${STORY_TYPE_FOLDERS[type]}/${encodeURIComponent(file)}" alt="${escapeStoryAttr(item?.versionName || "")}" loading="lazy" draggable="false" />
+            <span>${escapeStoryHtml(label)}</span>
+          </button>
+        `;
+      }).join("")}
     </div>
   `;
+  setupScrollDragging(storyTimeline.querySelector(".story-poster-grid"), "vertical");
+}
+
+function renderPortraitStoryGrid(type) {
+  const versions = storyState.data.versions.filter((item) => item.type === type);
+  storyTimeline.innerHTML = `
+    <div class="story-poster-grid story-anecdote-grid" data-poster-type="${type}" role="region" aria-label="${STORY_TYPE_LABELS[type]}" tabindex="0">
+      ${(storyState.posters[type] || []).map((file) => {
+        const [number, ...parts] = file.slice(0, -4).split("_");
+        const character = parts.shift();
+        const title = parts.join("_").trim();
+        const item = versions.find((entry) => entry.version === number);
+        const action = item?.chapters.length ? `data-story-version-id="${escapeStoryAttr(item.id)}"` : "disabled";
+        return `
+          <button type="button" class="story-poster-card story-anecdote-card" ${action}>
+            <img class="pickup-schedule-image" src="img/story/${STORY_TYPE_FOLDERS[type]}/${encodeURIComponent(file)}" alt="" loading="lazy" draggable="false" />
+            <span title="${escapeStoryAttr(title)}">${escapeStoryHtml(title)}</span>
+            ${character ? `<span title="${escapeStoryAttr(character)}">${escapeStoryHtml(character)}</span>` : ""}
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `;
+  setupScrollDragging(storyTimeline.querySelector(".story-poster-grid"), "vertical");
 }
 
 function setupStoryRowDragging() {
   document.querySelectorAll(".story-row-scroll.is-draggable").forEach((scroller) => {
-    setupHorizontalDragging(scroller);
+    setupScrollDragging(scroller);
   });
 }
 
-function setupHorizontalDragging(scroller) {
+function setupScrollDragging(scroller, axis = "horizontal") {
   if (!scroller) return;
-  let active = false;
-  let startX = 0;
-  let startScrollLeft = 0;
+  const vertical = axis === "vertical";
+  const coordinate = vertical ? "clientY" : "clientX";
+  const offset = vertical ? "scrollTop" : "scrollLeft";
+  let pointerId = null;
+  let start = 0;
+  let initialScroll = 0;
   let moved = false;
   scroller.addEventListener("pointerdown", (event) => {
-    active = true;
+    // Keep native touch scrolling and momentum on the event grid.
+    if (!event.isPrimary || event.button !== 0 || (vertical && event.pointerType === "touch")) return;
+    pointerId = event.pointerId;
     moved = false;
-    startX = event.clientX;
-    startScrollLeft = scroller.scrollLeft;
+    start = event[coordinate];
+    initialScroll = scroller[offset];
+    if (vertical) event.target.setPointerCapture(pointerId);
     scroller.classList.add("is-dragging");
   });
   scroller.addEventListener("pointermove", (event) => {
-    if (!active) return;
-    const delta = event.clientX - startX;
-    if (Math.abs(delta) > 4 && !moved) {
+    if (pointerId !== event.pointerId) return;
+    const delta = event[coordinate] - start;
+    if (!moved) {
+      if (Math.abs(delta) <= 4) return;
       moved = true;
-      scroller.setPointerCapture(event.pointerId);
+      scroller.setPointerCapture(pointerId);
     }
-    scroller.scrollLeft = startScrollLeft - delta;
+    scroller[offset] = initialScroll - delta;
   });
   const finish = (event) => {
-    if (!active) return;
-    active = false;
+    if (pointerId !== event.pointerId) return;
+    pointerId = null;
     scroller.classList.remove("is-dragging");
     scroller.dataset.dragged = moved ? "true" : "false";
     if (scroller.hasPointerCapture(event.pointerId)) scroller.releasePointerCapture(event.pointerId);
@@ -319,7 +386,7 @@ function renderStoryDetail() {
     </div>
     ${chapter ? renderStoryChapterDetail(version, chapter, storyState.detailChapterIndex) : ""}
   `;
-  setupHorizontalDragging(storyDetailContent.querySelector(".story-detail-chapters"));
+  setupScrollDragging(storyDetailContent.querySelector(".story-detail-chapters"));
 }
 
 function renderStoryChapterDetail(version, chapter, chapterIndex) {

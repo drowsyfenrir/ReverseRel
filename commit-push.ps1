@@ -4,6 +4,12 @@
 
 Set-Location -LiteralPath $PSScriptRoot
 
+python .\story-posters.py
+if (-not $? -or $LASTEXITCODE -ne 0) {
+  Write-Host "Failed to update story-posters.json. Check Python and the story folders."
+  exit 1
+}
+
 Write-Host ""
 Write-Host "[상태 확인]"
 git status --short

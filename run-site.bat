@@ -23,5 +23,5 @@ echo Press Ctrl+C to stop the server.
 echo.
 
 start "" "%URL%"
-python -m http.server %PORT% --bind 127.0.0.1
+python story-posters.py --serve %PORT%
 pause

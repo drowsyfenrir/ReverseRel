@@ -447,6 +447,8 @@ button { border: 0; cursor: pointer; }
   margin: 30px auto 0;
 }
 .story-timeline {
+  --story-row-height: 218px;
+  --story-row-spacing: 15px;
   display: grid;
   gap: 0;
 }
@@ -502,12 +504,12 @@ button { border: 0; cursor: pointer; }
   align-items: stretch;
   width: max-content;
   min-width: 100%;
-  min-height: 218px;
+  min-height: var(--story-row-height);
   padding: 0;
   gap: 0;
 }
 .story-main-row:not(:first-child) {
-  padding-top: 15px;
+  padding-top: var(--story-row-spacing);
 }
 .story-row-cover {
   position: relative;
@@ -628,6 +630,115 @@ button { border: 0; cursor: pointer; }
 .story-version-card:focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 4px;
+}
+.story-poster-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 22px clamp(8px, 2vw, 18px);
+  /* Three main rows and two gaps with 1px dividers. */
+  height: calc(3 * var(--story-row-height) + 2 * (var(--story-row-spacing) + 1px));
+  overflow-y: auto;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+.story-poster-grid.is-dragging,
+.story-poster-grid.is-dragging .story-poster-card {
+  cursor: grabbing;
+}
+.story-poster-grid::-webkit-scrollbar {
+  display: none;
+}
+.story-poster-card {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e1e3e7;
+  font-size: clamp(11px, 1.6vw, 13px);
+  line-height: 1.4;
+  text-align: center;
+}
+.story-poster-card:disabled {
+  cursor: inherit;
+  opacity: 1;
+}
+.story-poster-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+@media (hover: hover) {
+  .story-event-grid {
+    margin-inline: -6px;
+    padding-inline: 6px;
+  }
+  .story-poster-card img {
+    transition: scale .18s ease-out;
+  }
+  .story-poster-grid:not(.is-dragging) .story-poster-card:hover img {
+    scale: 1.06;
+  }
+}
+.story-other-grid {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 10px 3%;
+}
+.story-other-card img {
+  aspect-ratio: auto;
+  height: auto;
+}
+.story-event-card:nth-child(-n+3) {
+  container-type: inline-size;
+  grid-template-rows: 1fr auto;
+  align-items: start;
+}
+.story-event-card:nth-child(-n+3) img {
+  aspect-ratio: auto;
+  max-height: 100cqi;
+  margin-block: 6px 20%;
+}
+.story-poster-card:enabled:hover img {
+  filter: brightness(.75);
+}
+.story-content-stage:has(.story-anecdote-grid) {
+  width: min(750px, 100%);
+}
+.story-anecdote-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(10px, 3vw, 22px);
+}
+.story-anecdote-card {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 4px;
+}
+.story-anecdote-card .pickup-schedule-image {
+  width: 100%;
+  transform: scale(.5);
+  transform-origin: center;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  margin-bottom: 3px;
+}
+/* Remove the upper quarter left by scale(.5), keeping room for hover. */
+.story-anecdote-card:nth-child(-n+4) .pickup-schedule-image {
+  margin-top: calc(3px - 25%);
+}
+.story-anecdote-card span {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story-anecdote-card span + span {
+  color: #b6bbc5;
+  font-size: .92em;
 }
 .story-generic-grid {
   display: grid;
@@ -999,6 +1110,32 @@ button { border: 0; cursor: pointer; }
   background: #fff;
   overflow: hidden;
 }
+.story-version-panel:has(> #storyTypeFilters) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+}
+#storyTypeFilters {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1.35fr 1fr 1fr;
+  gap: 3px;
+}
+#storyTypeFilters button {
+  padding: 7px 0;
+  border: 1px solid #d7dde8;
+  border-radius: 5px;
+  background: white;
+  color: var(--ink);
+  font-size: 11px;
+  white-space: nowrap;
+}
+#storyTypeFilters button:hover {
+  border-color: var(--orange);
+}
+#storyTypeFilters button[aria-pressed="true"] {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: white;
+  font-weight: 600;
+}
 .story-version-panel > .story-editor-primary {
   width: 100%;
   flex: 0 0 auto;
@@ -1321,10 +1458,9 @@ button { border: 0; cursor: pointer; }
     margin-top: 30px;
   }
   .story-timeline {
-    gap: 0;
+    --story-row-height: 167px;
   }
   .story-row-track {
-    min-height: 167px;
     padding-bottom: 0;
     gap: 0;
   }
