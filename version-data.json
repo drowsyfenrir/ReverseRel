@@ -3910,6 +3910,11 @@
           "name": "폭풍우따위걷어차버려!",
           "month": "1",
           "day": "28"
+        },
+        {
+          "name": "메인챕터문지기는누구인가?업데이트",
+          "month": "1",
+          "day": "28"
         }
       ]
     },
@@ -4120,7 +4125,8 @@
           "icon": "img/material/Album of the Lost.png",
           "dateMode": "version",
           "profiles": [
-            "플러터 페이지"
+            "플러터 페이지",
+            "콘블룸"
           ]
         },
         "ripples": {
@@ -4154,7 +4160,13 @@
           "label": "비구상 촬영기",
           "icon": "img/material/Immaterial Photoscope.png",
           "dateMode": "none",
-          "profiles": []
+          "profiles": [
+            "갈라보나",
+            "루부스카",
+            "이졸데",
+            "머큐리아",
+            "안안 리"
+          ]
         }
       },
       "exchangeCodes": []

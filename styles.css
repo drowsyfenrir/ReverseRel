@@ -941,6 +941,10 @@ button { border: 0; cursor: pointer; }
   font-family: "NanumMyeongjo", serif;
   font-weight: 600;
 }
+.story-dialogue-row.is-script-emphasis {
+  font-size: calc(1em + 4px);
+  font-style: italic;
+}
 .story-dialogue-row.is-scene-transition {
   text-align: center;
 }

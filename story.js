@@ -404,13 +404,15 @@ function renderStoryChapterDetail(version, chapter, chapterIndex) {
 }
 
 function createStoryImageContext(version, chapterIndex) {
-  if (version.type !== "main" || !version.version) return null;
+  const folder = STORY_TYPE_FOLDERS[version.type];
+  if (!folder || !version.version) return null;
+  const number = encodeURIComponent(version.version).replace(/'/g, "%27");
   const previousImageCount = version.chapters
     .slice(0, chapterIndex)
     .reduce((total, chapter) => total + countStoryImageMarkers(chapter.body), 0);
   return {
-    basePath: `img/story/main/${encodeURIComponent(version.version)}`,
-    nextIndex: previousImageCount + 1
+    basePath: `img/story/${folder}/${number}`,
+    nextIndex: ["main", "event"].includes(version.type) ? previousImageCount + 1 : null
   };
 }
 
@@ -428,7 +430,7 @@ function renderStoryDialogue(body, imageContext = null) {
 function renderStoryDialogueEntries(entries, imageContext = null) {
   return entries.map((entry) => {
     if (entry.speaker === "__STORY_IMAGE__") {
-      if (!imageContext) {
+      if (imageContext?.nextIndex == null) {
         return '<section class="story-dialogue-row is-script"><div class="story-dialogue-text">{이미지}</div></section>';
       }
       const imageIndex = imageContext.nextIndex;
@@ -440,9 +442,10 @@ function renderStoryDialogueEntries(entries, imageContext = null) {
       `;
     }
     const text = escapeStoryHtml(entry.text);
-    if (entry.speaker === "스크립트" || entry.speaker === "장면 전환") {
-      const sceneClass = entry.speaker === "장면 전환" ? " is-scene-transition" : "";
-      return `<section class="story-dialogue-row is-script${sceneClass}"><div class="story-dialogue-text">${text}</div></section>`;
+    if (["스크립트", "스크립트 강조", "장면 전환"].includes(entry.speaker)) {
+      const scriptClass = entry.speaker === "장면 전환" ? " is-scene-transition"
+        : entry.speaker === "스크립트 강조" ? " is-script-emphasis" : "";
+      return `<section class="story-dialogue-row is-script${scriptClass}"><div class="story-dialogue-text">${text}</div></section>`;
     }
     if (entry.speaker === "장소") {
       return `
@@ -460,7 +463,7 @@ function renderStoryDialogueEntries(entries, imageContext = null) {
       ? "???"
       : (entry.speaker.split("_")[0].split("-")[0].trim() || entry.speaker);
     const profileFileName = encodeURIComponent(entry.speaker).replace(/'/g, "%27");
-    const profileUrl = `img/story/profile/${profileFileName}.png`;
+    const profileUrl = imageContext ? `${imageContext.basePath}/profile/${profileFileName}.png` : "";
     return `
       <section class="story-dialogue-row">
         <div class="story-dialogue-profile${isUnidentified ? " is-unidentified" : ""}" style="background-image: url('${profileUrl}');" role="img" aria-label="${escapeStoryAttr(displayName)}"></div>
