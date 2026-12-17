@@ -4104,7 +4104,7 @@
     {
       "id": "d07eff3f-1322-4c3d-911b-1957317e56af",
       "sourceName": "애슐링",
-      "visible": true,
+      "visible": false,
       "version": "4.2",
       "name": "애슐링",
       "inspiration": "",
@@ -4155,7 +4155,7 @@
     {
       "id": "618f83b1-ddca-43a0-9601-9993abe702c8",
       "sourceName": "오게일",
-      "visible": true,
+      "visible": false,
       "version": "4.2",
       "name": "오게일",
       "inspiration": "",
@@ -4206,7 +4206,7 @@
     {
       "id": "5e4e6532-ad66-4a5f-a770-e73529b9ddd9",
       "sourceName": "보체토",
-      "visible": true,
+      "visible": false,
       "version": "4.2",
       "name": "보체토",
       "inspiration": "",
