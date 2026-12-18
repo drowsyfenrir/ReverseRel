@@ -14,14 +14,16 @@ const STORY_TYPE_LABELS = {
   event: "이벤트",
   character: "캐릭터",
   anecdote: "일화",
-  other: "기타"
+  other: "기타",
+  fanmade: "팬픽"
 };
 const STORY_TYPE_FOLDERS = {
   main: "main",
   event: "event",
   character: "character",
   anecdote: "anecdote",
-  other: "etc"
+  other: "etc",
+  fanmade: "fanmade"
 };
 const STORY_MAIN_ROW_RANGES = [
   [0, 7],
@@ -45,7 +47,7 @@ const storyState = {
 
 bindStoryPageEvents();
 
-const STORY_POSTER_TYPES = new Set(["event", "character", "anecdote", "other"]);
+const STORY_POSTER_TYPES = new Set(["event", "character", "anecdote", "other", "fanmade"]);
 let posterRequestId = 0;
 
 async function refreshStoryPosters() {
@@ -192,7 +194,7 @@ function renderStoryView() {
       : '<p class="story-empty">포스터 목록을 불러오는 중입니다.</p>';
     return;
   }
-  if (storyState.activeType === "event" || storyState.activeType === "other") {
+  if (["event", "other", "fanmade"].includes(storyState.activeType)) {
     renderEventStoryGrid(storyState.activeType);
     return;
   }
@@ -247,18 +249,20 @@ function renderMainStoryCard(versionNumber, version, compact = false) {
 }
 
 function renderEventStoryGrid(type) {
+  const layout = type === "event" ? "event" : "other";
   const events = new Map(storyState.data.versions
     .filter((item) => item.type === type && item.version)
     .map((item) => [item.version, item]));
   storyTimeline.innerHTML = `
-    <div class="story-poster-grid story-${type}-grid" role="region" aria-label="${STORY_TYPE_LABELS[type]} 스토리" tabindex="0">
+    <div class="story-poster-grid story-${layout}-grid" role="region" aria-label="${STORY_TYPE_LABELS[type]} 스토리" tabindex="0">
       ${(storyState.posters[type] || []).map((file) => {
         const [number, ...parts] = file.slice(0, -4).split("_");
-        const label = type === "other" ? parts.join("_").trim() : `version ${number}`;
         const item = events.get(number);
+        const label = type === "event" ? `version ${number}`
+          : parts.join("_").trim() || item?.versionName || `팬픽 ${number}`;
         const action = item?.chapters.length ? `data-story-version-id="${escapeStoryAttr(item.id)}"` : "disabled";
         return `
-          <button type="button" class="story-poster-card story-${type}-card" ${action}>
+          <button type="button" class="story-poster-card story-${layout}-card" ${action}>
             <img src="img/story/${STORY_TYPE_FOLDERS[type]}/${encodeURIComponent(file)}" alt="${escapeStoryAttr(item?.versionName || "")}" loading="lazy" draggable="false" />
             <span>${escapeStoryHtml(label)}</span>
           </button>
@@ -412,7 +416,7 @@ function createStoryImageContext(version, chapterIndex) {
     .reduce((total, chapter) => total + countStoryImageMarkers(chapter.body), 0);
   return {
     basePath: `img/story/${folder}/${number}`,
-    nextIndex: ["main", "event"].includes(version.type) ? previousImageCount + 1 : null
+    nextIndex: ["main", "event", "fanmade"].includes(version.type) ? previousImageCount + 1 : null
   };
 }
 

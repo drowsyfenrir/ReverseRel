@@ -30,6 +30,7 @@ def build_index():
         "character": posters("character", r"[0-9]+_[^_]+_.+\.png"),
         "anecdote": posters("anecdote", r"[0-9]+_[^_]+_.+\.png"),
         "other": posters("etc", r"[0-9]+_.+\.png"),
+        "fanmade": posters("fanmade", r"[0-9]+(?:\.[0-9]+)*(?:_.+)?\.png"),
     }
     return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 

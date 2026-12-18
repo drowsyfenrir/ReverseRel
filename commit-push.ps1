@@ -10,46 +10,6 @@ if (-not $? -or $LASTEXITCODE -ne 0) {
   exit 1
 }
 
-Write-Host ""
-Write-Host "[상태 확인]"
-git status --short
-if ($LASTEXITCODE -ne 0) {
-  Write-Host ""
-  Write-Host "Git 상태를 확인하지 못했습니다."
-  exit 1
-}
-
-Write-Host ""
-Write-Host "[변경 요약]"
-git diff --stat
-
-Write-Host ""
-$continue = Read-Host "위 변경 사항을 커밋하시겠습니까? (y/N)"
-if ($continue -notmatch '^(y|Y)$') {
-  Write-Host "커밋을 취소했습니다."
-  exit 0
-}
-
-Write-Host ""
-$message = Read-Host "커밋 메시지를 입력하세요"
-if ([string]::IsNullOrWhiteSpace($message)) {
-  $message = "Update site"
-}
-
-Write-Host ""
-Write-Host "[스테이징]"
-git rm -r --cached --ignore-unmatch --quiet -- test
-if ($LASTEXITCODE -ne 0) {
-  Write-Host "test 폴더 제외 처리에 실패했습니다."
-  exit 1
-}
-git add .
-if ($LASTEXITCODE -ne 0) {
-  Write-Host ""
-  Write-Host "파일을 스테이징하지 못했습니다."
-  exit 1
-}
-
 $localOnlyFiles = @(
   "editor.html",
   "editor.js",
@@ -65,25 +25,84 @@ $localOnlyFiles = @(
   "character-editor.js"
 )
 
-Write-Host "로컬 전용 에디터 파일은 커밋에서 제외합니다."
-foreach ($file in $localOnlyFiles) {
-  git rm --cached --ignore-unmatch --quiet -- $file
-  if ($LASTEXITCODE -ne 0) {
-    Write-Host ""
-    Write-Host "$file 제외 처리에 실패했습니다."
-    exit 1
-  }
-}
-
-Write-Host ""
-Write-Host "[커밋]"
-git commit -m $message
+$exclusions = @(":(exclude)test") + @($localOnlyFiles | ForEach-Object { ":(exclude)$_" })
+Write-Host "[상태 확인]"
+$changes = git status --short -- . @exclusions
 if ($LASTEXITCODE -ne 0) {
-  Write-Host ""
-  Write-Host "커밋할 변경 사항이 없거나 커밋에 실패했습니다."
+  Write-Host "Git 상태를 확인하지 못했습니다."
   exit 1
 }
 
+if ($changes) {
+  $changes | ForEach-Object { Write-Host $_ }
+  Write-Host ""
+  Write-Host "[변경 요약]"
+  git --no-pager diff --stat HEAD -- . @exclusions
+
+  Write-Host ""
+  $continue = Read-Host "위 변경 사항을 커밋하시겠습니까? (y/N)"
+  if ($continue -notmatch '^(y|Y)$') {
+    Write-Host "커밋을 취소했습니다."
+    exit 0
+  }
+
+  Write-Host ""
+  $message = Read-Host "커밋 메시지를 입력하세요"
+  if ([string]::IsNullOrWhiteSpace($message)) {
+    $message = "Update site"
+  }
+
+  Write-Host ""
+  Write-Host "[스테이징]"
+  git rm -r --cached --ignore-unmatch --quiet -- test
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "test 폴더 제외 처리에 실패했습니다."
+    exit 1
+  }
+  git add .
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host ""
+    Write-Host "파일을 스테이징하지 못했습니다."
+    exit 1
+  }
+
+  Write-Host "로컬 전용 에디터 파일은 커밋에서 제외합니다."
+  foreach ($file in $localOnlyFiles) {
+    git rm --cached --ignore-unmatch --quiet -- $file
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host ""
+      Write-Host "$file 제외 처리에 실패했습니다."
+      exit 1
+    }
+  }
+
+  git diff --cached --quiet
+  if ($LASTEXITCODE -eq 1) {
+    Write-Host "[커밋]"
+    git commit -m $message
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host "커밋에 실패했습니다."
+      exit 1
+    }
+  } elseif ($LASTEXITCODE -ne 0) {
+    Write-Host "스테이징 상태를 확인하지 못했습니다."
+    exit 1
+  }
+} else {
+  Write-Host "새로 커밋할 변경 사항이 없습니다."
+}
+
+$pending = git rev-list --count '@{upstream}..HEAD'
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "추적 브랜치를 확인하지 못했습니다."
+  exit 1
+}
+if ([int]$pending -eq 0) {
+  Write-Host "푸시할 커밋이 없습니다."
+  exit 0
+}
+Write-Host "푸시 대기 중인 커밋 $($pending)개"
+git --no-pager log --oneline '@{upstream}..HEAD'
 Write-Host ""
 $push = Read-Host "GitHub main 브랜치로 푸시하시겠습니까? (y/N)"
 if ($push -notmatch '^(y|Y)$') {
